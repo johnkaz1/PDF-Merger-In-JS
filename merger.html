@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>PDF Merger</title>
+<script src="https://unpkg.com/pdf-lib/dist/pdf-lib.min.js"></script>
+</head>
+<body style="font-family: sans-serif; text-align:center; margin-top:50px;">
+<h2>📎 Merge Two PDFs</h2>
+<input type="file" id="pdf1" accept="application/pdf"><br><br>
+<input type="file" id="pdf2" accept="application/pdf"><br><br>
+<button id="mergeBtn">Merge & Download</button>
+
+<script>
+document.getElementById('mergeBtn').addEventListener('click', async () => {
+  const file1 = document.getElementById('pdf1').files[0];
+  const file2 = document.getElementById('pdf2').files[0];
+  if (!file1 || !file2) {
+    alert("Please select two PDF files.");
+    return;
+  }
+
+  const [arrayBuffer1, arrayBuffer2] = await Promise.all([
+    file1.arrayBuffer(),
+    file2.arrayBuffer()
+  ]);
+
+  const pdfDoc = await PDFLib.PDFDocument.create();
+  const pdfA = await PDFLib.PDFDocument.load(arrayBuffer1);
+  const pdfB = await PDFLib.PDFDocument.load(arrayBuffer2);
+
+  const pagesA = await pdfDoc.copyPages(pdfA, pdfA.getPageIndices());
+  pagesA.forEach(p => pdfDoc.addPage(p));
+  const pagesB = await pdfDoc.copyPages(pdfB, pdfB.getPageIndices());
+  pagesB.forEach(p => pdfDoc.addPage(p));
+
+  const mergedPdfBytes = await pdfDoc.save();
+
+  const blob = new Blob([mergedPdfBytes], { type: "application/pdf" });
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(blob);
+  link.download = "merged.pdf";
+  link.click();
+});
+</script>
+</body>
+</html>
